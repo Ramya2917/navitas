@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recruitment Task Flow — EFR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue:#2f6bff;
+    --blue-600:#2563eb;
+    --blue-50:#eef3ff;
+    --blue-100:#e0eaff;
+    --ink:#1f2533;
+    --ink-2:#3b4252;
+    --muted:#6b7280;
+    --muted-2:#9aa1ad;
+    --line:#eceef2;
+    --line-2:#e4e7ec;
+    --bg:#f5f6f8;
+    --white:#ffffff;
+    --green:#15a35a;
+    --yellow:#f4a722;
+    --red:#e5484d;
+    --gray-dot:#9aa1ad;
+    --radius:12px;
+    --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+    --shadow:0 8px 28px rgba(16,24,40,.12);
+    --shadow-lg:0 18px 50px rgba(16,24,40,.20);
+    --sidebar-w:220px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    background:#dfe3ea;
+    font-size:13px;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#cfd4dc;border-radius:8px}
+  ::-webkit-scrollbar-thumb:hover{background:#b9bfc9}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app{
+    display:grid;
+    grid-template-columns:var(--sidebar-w) 1fr;
+    height:100vh;
+    max-width:1440px;
+    margin:0 auto;
+    background:var(--white);
+    overflow:hidden;
+  }
+  .app.collapsed{--sidebar-w:72px}
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    background:var(--white);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    padding:18px 18px;
+    height:56px;
+  }
+  .brand .logo{
+    width:26px;height:26px;flex:0 0 26px;
+    display:grid;place-items:center;
+  }
+  .brand .logo svg{width:26px;height:26px}
+  .brand .brand-name{font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
+  .app.collapsed .brand .brand-name{display:none}
+
+  .nav{padding:6px 12px;display:flex;flex-direction:column;gap:2px}
+  .nav-label{
+    font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--muted-2);
+    padding:14px 10px 6px;text-transform:uppercase;
+  }
+  .app.collapsed .nav-label{text-align:center;font-size:8px}
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 10px;border-radius:9px;
+    color:var(--ink-2);font-size:13px;font-weight:500;
+    border:none;background:transparent;width:100%;text-align:left;
+    transition:background .15s,color .15s;
+  }
+  .nav-item:hover{background:#f4f6f9}
+  .nav-item .ic{width:18px;height:18px;flex:0 0 18px;color:var(--muted);display:grid;place-items:center}
+  .nav-item .ic svg{width:18px;height:18px}
+  .nav-item.active{background:var(--blue-50);color:var(--blue-600);font-weight:600}
+  .nav-item.active .ic{color:var(--blue-600)}
+  .app.collapsed .nav-item{justify-content:center;padding:9px 0}
+  .app.collapsed .nav-item .label{display:none}
+
+  .sidebar-spacer{flex:1 1 auto;min-height:8px}
+
+  .clock-card{
+    margin:8px 12px 6px;padding:10px 12px;border:1px solid var(--line-2);
+    border-radius:10px;display:flex;align-items:center;gap:10px;background:#fbfcfe;
+  }
+  .clock-card .cl-ic{width:22px;height:22px;color:var(--blue-600)}
+  .clock-card .cl-time{font-weight:700;font-size:14px;color:var(--ink);line-height:1.1}
+  .clock-card .cl-zone{font-size:10.5px;color:var(--muted)}
+  .app.collapsed .clock-card .cl-text{display:none}
+  .app.collapsed .clock-card{justify-content:center}
+
+  .powered{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;
+  }
+  .powered b{color:var(--ink);font-weight:600}
+  .app.collapsed .powered .pw-text{display:none}
+
+  /* ============ MAIN ============ */
+  .main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--white)}
+
+  .topbar{
+    height:56px;flex:0 0 56px;
+    display:flex;align-items:center;gap:14px;
+    padding:0 18px;border-bottom:1px solid var(--line);
+    background:var(--white);
+  }
+  .icon-btn{
+    width:34px;height:34px;border-radius:8px;border:none;background:transparent;
+    display:grid;place-items:center;color:var(--muted);position:relative;
+  }
+  .icon-btn:hover{background:#f2f4f7;color:var(--ink-2)}
+  .icon-btn svg{width:19px;height:19px}
+
+  .searchbar{
+    flex:0 0 360px;max-width:360px;height:38px;
+    display:flex;align-items:center;gap:8px;
+    background:#f3f5f8;border:1px solid #eceef2;border-radius:9px;padding:0 10px;color:var(--muted);
+  }
+  .searchbar:focus-within{border-color:#cdd8ff;background:#fff;box-shadow:0 0 0 3px rgba(47,107,255,.10)}
+  .searchbar svg{width:17px;height:17px;flex:0 0 17px}
+  .searchbar input{border:none;background:transparent;outline:none;flex:1;font-size:13px;color:var(--ink)}
+  .searchbar .kbd{
+    font-size:10.5px;color:var(--muted);background:#e8ebf0;border-radius:5px;padding:3px 7px;font-weight:500;white-space:nowrap;
+  }
+
+  .ask-ai{
+    height:36px;display:flex;align-items:center;gap:7px;
+    padding:0 14px;border-radius:9px;border:1px solid #cdd8ff;
+    background:linear-gradient(180deg,#f3f7ff,#eaf1ff);
+    color:var(--blue-600);font-weight:600;font-size:12.5px;
+  }
+  .ask-ai svg{width:15px;height:15px;color:#7aa0ff}
+
+  .top-spacer{flex:1}
+
+  .top-icons{display:flex;align-items:center;gap:2px}
+  .badge{
+    position:absolute;top:1px;right:1px;min-width:16px;height:16px;padding:0 4px;
+    background:var(--red);color:#fff;border-radius:9px;font-size:9.5px;font-weight:700;
+    display:grid;place-items:center;border:2px solid #fff;
+  }
+
+  .user{
+    display:flex;align-items:center;gap:9px;padding:4px 6px 4px 8px;border-radius:9px;
+    border:none;background:transparent;
+  }
+  .user:hover{background:#f2f4f7}
+  .user .ava{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#dbe2f0}
+  .user .u-name{font-weight:600;font-size:12.5px;color:var(--ink);line-height:1.15;text-align:left}
+  .user .u-org{font-size:10.5px;color:var(--muted);text-align:left}
+  .user .u-chev{color:var(--muted)}
+
+  /* ============ CONTENT ============ */
+  .content{flex:1;min-height:0;overflow:auto;padding:18px 22px 26px;background:var(--white)}
+  .screen{display:none}
+  .screen.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .page-title{font-size:18px;font-weight:700;color:var(--ink);margin:2px 0 14px}
+
+  /* toolbar */
+  .toolbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .list-search{
+    flex:0 0 300px;max-width:300px;height:40px;display:flex;align-items:center;gap:9px;
+    background:var(--white);border:1px solid var(--line-2);border-radius:9px;padding:0 12px;color:var(--muted);
+  }
+  .list-search:focus-within{border-color:#cdd8ff;box-shadow:0 0 0 3px rgba(47,107,255,.10)}
+  .list-search svg{width:16px;height:16px}
+  .list-search input{border:none;outline:none;background:transparent;flex:1;font-size:13px;color:var(--ink)}
+
+  .btn-filter{
+    height:40px;display:flex;align-items:center;gap:7px;padding:0 6px;border:none;background:transparent;
+    color:var(--blue-600);font-weight:600;font-size:13px;
+  }
+  .btn-filter svg{width:16px;height:16px}
+
+  .my-int{display:flex;align-items:center;gap:9px;color:var(--ink-2);font-weight:500;font-size:13px}
+  .switch{position:relative;width:38px;height:21px;border-radius:20px;background:#d3d8e0;border:none;transition:background .18s;flex:0 0 38px}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .18s}
+  .switch.on{background:var(--blue)}
+  .switch.on::after{left:19px}
+
+  .toolbar .grow{flex:1}
+
+  .btn{
+    height:40px;display:inline-flex;align-items:center;gap:7px;padding:0 16px;border-radius:9px;
+    font-weight:600;font-size:13px;border:1px solid transparent;white-space:nowrap;
+  }
+  .btn svg{width:16px;height:16px}
+  .btn-primary{background:var(--blue);color:#fff}
+  .btn-primary:hover{background:var(--blue-600)}
+  .btn-outline{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
+  .btn-outline:hover{border-color:#cdd5e0;background:#fafbfc}
+
+  /* applied filters */
+  .applied{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .applied .lbl{color:var(--ink-2);font-weight:600;font-size:12.5px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 12px;border-radius:8px;
+    background:var(--blue-50);color:var(--blue-600);font-size:12px;font-weight:500;border:1px solid #dbe6ff;
+  }
+  .chip .ct{font-weight:600}
+  .chip .cnt{background:#d7e3ff;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:700}
+  .chip .x{width:18px;height:18px;border-radius:5px;display:grid;place-items:center;color:#7e9bff}
+  .chip .x:hover{background:#d7e3ff;color:var(--blue-600);cursor:pointer}
+
+  /* table */
+  .table-wrap{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{
+    background:#fff;color:var(--ink-2);font-weight:600;text-align:left;
+    padding:13px 16px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;
+  }
+  thead th.col-set{text-align:right;width:46px}
+  tbody td{padding:13px 16px;border-bottom:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+  tbody tr{cursor:pointer;transition:background .12s}
+  tbody tr:hover{background:#f7f9fc}
+  tbody tr:last-child td{border-bottom:none}
+
+  .status{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+  .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+  .dot.green{background:var(--green)}
+  .dot.yellow{background:var(--yellow)}
+  .dot.red{background:var(--red)}
+  .dot.gray{background:var(--gray-dot)}
+  .cell-strong{color:var(--ink);font-weight:600}
+  .row-menu{
+    width:28px;height:28px;border-radius:7px;border:none;background:transparent;color:var(--muted);
+    display:grid;place-items:center;margin-left:auto;
+  }
+  .row-menu:hover{background:#eef1f5;color:var(--ink)}
+  .th-gear{color:var(--muted)}
+
+  /* ===== generic card / detail ===== */
+  .crumbs{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;margin-bottom:14px}
+  .crumbs a{color:var(--blue-600);text-decoration:none;font-weight:600;cursor:pointer}
+  .crumbs svg{width:14px;height:14px}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .card h3{margin:0 0 14px;font-size:14px;font-weight:700;color:var(--ink)}
+
+  .detail-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .detail-head .ava-lg{width:60px;height:60px;border-radius:50%;background:#dbe2f0;object-fit:cover}
+  .detail-head .dh-name{font-size:18px;font-weight:700;color:var(--ink)}
+  .detail-head .dh-sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .pill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:20px;font-size:12px;font-weight:600}
+  .pill.yellow{background:#fef3da;color:#b9791a}
+  .pill.green{background:#e3f6ec;color:#15803d}
+  .detail-head .grow{flex:1}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+  .field .k{font-size:11px;color:var(--muted);margin-bottom:3px;font-weight:500}
+  .field .v{font-size:13px;color:var(--ink);font-weight:600}
+
+  /* stepper / interview levels */
+  .levels{display:flex;flex-direction:column;gap:0}
+  .lv{display:flex;gap:14px;position:relative;padding-bottom:20px}
+  .lv:last-child{padding-bottom:0}
+  .lv .rail{display:flex;flex-direction:column;align-items:center;flex:0 0 28px}
+  .lv .node{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;border:2px solid #e4e7ec;background:#fff;color:var(--muted);z-index:1}
+  .lv.done .node{background:var(--green);border-color:var(--green);color:#fff}
+  .lv.current .node{background:var(--blue);border-color:var(--blue);color:#fff}
+  .lv .line{width:2px;flex:1;background:#e9ebf0;margin-top:2px}
+  .lv:last-child .line{display:none}
+  .lv .body{flex:1;padding-bottom:4px}
+  .lv .body .t{font-weight:700;font-size:13px;color:var(--ink)}
+  .lv .body .d{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.5}
+  .lv-actions{margin-top:10px;display:flex;gap:8px}
+  .btn-sm{height:32px;padding:0 13px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px}
+  .btn-sm.primary{background:var(--blue);color:#fff}
+  .btn-sm.primary:hover{background:var(--blue-600)}
+  .btn-sm.ghost{background:#fff;border-color:var(--line-2);color:var(--ink-2)}
+  .btn-sm.ghost:hover{background:#f7f9fc}
+
+  /* dashboard cards */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .stat .si{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px}
+  .stat .sv{font-size:24px;font-weight:700;color:var(--ink)}
+  .stat .sl{color:var(--muted);font-size:12px;margin-top:2px}
+  .empty{padding:60px 20px;text-align:center;color:var(--muted)}
+  .empty svg{width:46px;height:46px;color:#c7ccd6;margin-bottom:12px}
+  .empty .et{font-weight:700;color:var(--ink-2);font-size:14px;margin-bottom:4px}
+
+  /* ===== modal / slideover ===== */
+  .overlay{position:fixed;inset:0;background:rgba(20,26,38,.42);backdrop-filter:blur(1px);z-index:60;display:none;align-items:center;justify-content:center;padding:24px}
+  .overlay.show{display:flex}
+  .modal{
+    width:560px;max-width:100%;max-height:90vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);
+    animation:pop .2s ease;
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .modal-head h3{margin:0;font-size:15px;font-weight:700}
+  .modal-body{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px;border-top:1px solid var(--line)}
+
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .inp{display:flex;flex-direction:column;gap:6px}
+  .inp label{font-size:11.5px;font-weight:600;color:var(--ink-2)}
+  .inp label .req{color:var(--red)}
+  .inp input,.inp select{
+    height:40px;border:1px solid var(--line-2);border-radius:9px;padding:0 12px;font-size:13px;color:var(--ink);
+    outline:none;background:#fff;font-family:inherit;
+  }
+  .inp input:focus,.inp select:focus{border-color:#cdd8ff;box-shadow:0 0 0 3px rgba(47,107,255,.10)}
+
+  /* slideover (filter) */
+  .slideover{
+    position:fixed;top:0;right:0;height:100%;width:380px;max-width:90vw;background:#fff;z-index:70;
+    box-shadow:var(--shadow-lg);transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;
+  }
+  .slideover.show{transform:none}
+  .so-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}
+  .so-head h3{margin:0;font-size:15px;font-weight:700}
+  .so-body{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:18px}
+  .so-foot{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--line)}
+  .so-foot .btn{flex:1;justify-content:center}
+  .fgroup .fg-t{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:9px}
+  .check{display:flex;align-items:center;gap:9px;padding:7px 0;color:var(--ink-2);font-size:13px;cursor:pointer}
+  .check input{width:16px;height:16px;accent-color:var(--blue)}
+
+  /* dropdown menu */
+  .menu{
+    position:fixed;z-index:80;min-width:178px;background:#fff;border:1px solid var(--line-2);border-radius:11px;
+    box-shadow:var(--shadow);padding:6px;display:none;
+  }
+  .menu.show{display:block;animation:pop .14s ease}
+  .menu button{
+    width:100%;display:flex;align-items:center;gap:10px;padding:9px 10px;border:none;background:transparent;
+    border-radius:8px;font-size:12.5px;color:var(--ink-2);text-align:left;font-weight:500;
+  }
+  .menu button:hover{background:#f4f6f9}
+  .menu button svg{width:15px;height:15px;color:var(--muted)}
+  .menu button.danger{color:var(--red)}
+  .menu button.danger svg{color:var(--red)}
+  .menu .sep{height:1px;background:var(--line);margin:5px 2px}
+
+  /* toast */
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#1f2533;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;
+    box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:90;display:flex;align-items:center;gap:9px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast svg{width:17px;height:17px;color:#5bd08a}
+
+  @media (max-width:900px){
+    .app{grid-template-columns:72px 1fr;--sidebar-w:72px}
+    .brand .brand-name,.nav-item .label,.nav-label,.clock-card .cl-text,.powered .pw-text{display:none}
+    .searchbar{flex-basis:160px}
+    .stat-grid{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="logo">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 22 20H2L12 2Z" fill="#2f6bff"/><path d="M12 9 17 20H7l5-11Z" fill="#9dbcff"/></svg>
+      </span>
+      <span class="brand-name">Tenant Logo</span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item" data-screen="dashboard">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
+        <span class="label">Dashboard</span>
+      </button>
+
+      <div class="nav-label">Crewing</div>
+      <button class="nav-item" data-screen="crewing">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.2c2.6.2 4.5 2 4.5 4.8"/></svg></span>
+        <span class="label">Crewing</span>
+      </button>
+      <button class="nav-item active" data-screen="efr">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2.2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+        <span class="label">EFR</span>
+      </button>
+      <button class="nav-item" data-screen="efp">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v6h6"/></svg></span>
+        <span class="label">EFP</span>
+      </button>
+
+      <div class="nav-label">Tools</div>
+      <button class="nav-item" data-tool="Exchange Rate">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h12l-3-3M20 17H8l3 3"/></svg></span>
+        <span class="label">Exchange Rate</span>
+      </button>
+      <button class="nav-item" data-tool="Calculator">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h0M12 11h0M16 11h0M8 15h0M12 15h0M16 15v3M8 18h4"/></svg></span>
+        <span class="label">Calculator</span>
+      </button>
+      <button class="nav-item" data-tool="Word Clock">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span class="label">Word Clock</span>
+      </button>
+      <button class="nav-item" data-tool="Events">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg></span>
+        <span class="label">Events</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="clock-card">
+      <span class="cl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+      <div class="cl-text">
+        <div class="cl-time" id="clock">16:32:21</div>
+        <div class="cl-zone">GMT +8:00</div>
+      </div>
+    </div>
+
+    <div class="powered">
+      <span class="pw-text">Powered by</span>
+      <b>Navitas.ai</b>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <!-- topbar -->
+    <header class="topbar">
+      <button class="icon-btn" id="collapseBtn" title="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+
+      <div class="searchbar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <input placeholder="Search here..." />
+        <span class="kbd">alt + S</span>
+      </div>
+
+      <button class="ask-ai" onclick="toast('AI assistant coming soon')">
+        Ask ai
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.6 4.4L18 8l-4.4 1.6L12 14l-1.6-4.4L6 8l4.4-1.6L12 2Z"/></svg>
+      </button>
+
+      <div class="top-spacer"></div>
+
+      <div class="top-icons">
+        <button class="icon-btn" onclick="toast('Apps')"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/></svg></button>
+        <button class="icon-btn" onclick="toast('Tasks')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></button>
+        <button class="icon-btn" onclick="toast('Help & support')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1.4 1-1.4 1.9"/><path d="M12 17h0"/></svg></button>
+        <button class="icon-btn" onclick="toast('You have 31 notifications')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5 1.5 6H4.5C4.5 14 6 13 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+          <span class="badge">31</span>
+        </button>
+      </div>
+
+      <button class="user" id="userBtn">
+        <img class="ava" src="https://i.pravatar.cc/64?img=12" alt="" />
+        <span>
+          <div class="u-name">Kiran Kumar</div>
+          <div class="u-org">Synergy Marine PVT. LTD</div>
+        </span>
+        <span class="u-chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+    </header>
+
+    <!-- content -->
+    <div class="content">
+
+      <!-- ============ EFR LIST ============ -->
+      <section class="screen active" id="screen-efr">
+        <h1 class="page-title">EFR List</h1>
+
+        <div class="toolbar">
+          <div class="list-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+            <input id="efrSearch" placeholder="Search by Name, Crew ID" oninput="filterRows(this.value)" />
+          </div>
+
+          <button class="btn-filter" onclick="openFilter()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z"/></svg>
+            Filter
+          </button>
+
+          <div class="my-int">
+            My Interviews
+            <button class="switch" id="myInt" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'Showing my interviews':'Showing all')"></button>
+          </div>
+
+          <div class="grow"></div>
+
+          <button class="btn btn-primary" onclick="openAddEFR()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Add EFR
+          </button>
+          <button class="btn btn-outline" onclick="toast('Preparing print preview…')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2"/><rect x="7" y="14" width="10" height="7" rx="1"/></svg>
+            Print
+          </button>
+          <button class="btn btn-outline" id="exportBtn">
+            Export
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="applied">
+          <span class="lbl">Applied Filters</span>
+          <span class="chip"><span class="ct">Proposed Rank:</span> Third Officer <span class="cnt">+2</span><span class="x" onclick="removeChip(event,this)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></span></span>
+          <span class="chip"><span class="ct">Place of Interview:</span> Mumbai <span class="cnt">+3</span><span class="x" onclick="removeChip(event,this)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></span></span>
+          <span class="chip"><span class="ct">Status:</span> Level 2 in Process <span class="cnt">+1</span><span class="x" onclick="removeChip(event,this)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></span></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Initiated On</th>
+                <th>Crew</th>
+                <th>Crew ID</th>
+                <th>Name</th>
+                <th>Proposed Rank</th>
+                <th class="col-set"><span class="th-gear" title="Columns"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2l-.4-2.6h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2l.4 2.6h4l.4-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg></span></th>
+              </tr>
+            </thead>
+            <tbody id="efrBody"><!-- rows injected --></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ EFR DETAIL ============ -->
+      <section class="screen" id="screen-detail">
+        <div class="crumbs">
+          <a onclick="showScreen('efr')">EFR List</a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>
+          <span id="dCrumbName">Candidate</span>
+        </div>
+
+        <div class="card">
+          <div class="detail-head">
+            <img class="ava-lg" id="dAva" src="https://i.pravatar.cc/120?img=15" alt="" />
+            <div>
+              <div class="dh-name" id="dName">Arun Kumar Moorthy</div>
+              <div class="dh-sub" id="dSub">Crew ID: IN-MS12874 · EXT-IN-CDC/MUM/345678</div>
+            </div>
+            <div class="grow"></div>
+            <span class="pill yellow" id="dPill"><span class="dot yellow"></span><span id="dPillTxt">Level 3 in progress</span></span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field"><div class="k">Proposed Rank</div><div class="v">Third Officer</div></div>
+            <div class="field"><div class="k">Initiated On</div><div class="v" id="dInit">12 Mar 2026</div></div>
+            <div class="field"><div class="k">Place of Interview</div><div class="v">Mumbai</div></div>
+            <div class="field"><div class="k">Nationality</div><div class="v">Indian</div></div>
+            <div class="field"><div class="k">Vessel Type</div><div class="v">Bulk Carrier</div></div>
+            <div class="field"><div class="k">Interviewer</div><div class="v">Capt. R. Menon</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recruitment Progress</h3>
+          <div class="levels">
+            <div class="lv done">
+              <div class="rail"><div class="node">✓</div><div class="line"></div></div>
+              <div class="body">
+                <div class="t">Application Received</div>
+                <div class="d">EFR initiated and candidate profile created · 12 Mar 2026</div>
+              </div>
+            </div>
+            <div class="lv done">
+              <div class="rail"><div class="node">✓</div><div class="line"></div></div>
+              <div class="body">
+                <div class="t">Level 1 — Document Verification</div>
+                <div class="d">CDC, COC and references verified. Marked <b>Suitable for Level 2</b>.</div>
+              </div>
+            </div>
+            <div class="lv done">
+              <div class="rail"><div class="node">✓</div><div class="line"></div></div>
+              <div class="body">
+                <div class="t">Level 2 — Technical Interview</div>
+                <div class="d">Conducted by Capt. R. Menon. Score 82/100 · Marked <b>Suitable for Level 3</b>.</div>
+              </div>
+            </div>
+            <div class="lv current">
+              <div class="rail"><div class="node">3</div><div class="line"></div></div>
+              <div class="body">
+                <div class="t">Level 3 — Final Interview <span style="color:var(--blue-600)">(In progress)</span></div>
+                <div class="d">Awaiting final panel assessment and management approval.</div>
+                <div class="lv-actions">
+                  <button class="btn-sm primary" onclick="toast('Marked Suitable for Employment')">Mark Suitable for Employment</button>
+                  <button class="btn-sm ghost" onclick="toast('Put On-Hold')">Put On-Hold</button>
+                  <button class="btn-sm ghost" onclick="toast('Marked Not Suitable')">Not Suitable</button>
+                </div>
+              </div>
+            </div>
+            <div class="lv">
+              <div class="rail"><div class="node">4</div></div>
+              <div class="body">
+                <div class="t">Employment Offer</div>
+                <div class="d">Generate offer & assign vessel once approved.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="screen" id="screen-dashboard">
+        <h1 class="page-title">Dashboard</h1>
+        <div class="stat-grid">
+          <div class="stat"><div class="si" style="background:#eef3ff;color:#2563eb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div class="sv">128</div><div class="sl">Active EFRs</div></div>
+          <div class="stat"><div class="si" style="background:#fef3da;color:#b9791a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="sv">42</div><div class="sl">In Process</div></div>
+          <div class="stat"><div class="si" style="background:#e3f6ec;color:#15803d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></svg></div><div class="sv">31</div><div class="sl">Suitable for Employment</div></div>
+          <div class="stat"><div class="si" style="background:#fdeaea;color:#e5484d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></div><div class="sv">7</div><div class="sl">On-Hold</div></div>
+        </div>
+        <div class="card">
+          <h3>Recruitment Task Flow</h3>
+          <p style="color:var(--muted);margin:0 0 14px;line-height:1.6">Track candidates through the end-to-end recruitment pipeline — from application to employment offer. Open the EFR List to review and action candidates at each level.</p>
+          <button class="btn btn-primary" onclick="showScreen('efr')">Go to EFR List</button>
+        </div>
+      </section>
+
+      <!-- ============ CREWING (placeholder) ============ -->
+      <section class="screen" id="screen-crewing">
+        <h1 class="page-title">Crewing</h1>
+        <div class="card empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>
+          <div class="et">Crewing module</div>
+          <div>Manage crew planning, assignments and rotations here.</div>
+        </div>
+      </section>
+
+      <!-- ============ EFP (placeholder) ============ -->
+      <section class="screen" id="screen-efp">
+        <h1 class="page-title">EFP</h1>
+        <div class="card empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v6h6"/></svg>
+          <div class="et">EFP module</div>
+          <div>Employment & promotion forms will appear here.</div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADD EFR MODAL ============ -->
+<div class="overlay" id="addOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Add EFR</h3>
+      <button class="icon-btn" onclick="closeAddEFR()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="inp"><label>Crew Name <span class="req">*</span></label><input id="naName" placeholder="e.g. Rahul Sharma" /></div>
+        <div class="inp"><label>Crew ID <span class="req">*</span></label><input id="naId" placeholder="e.g. IN-CDC321" /></div>
+      </div>
+      <div class="form-row">
+        <div class="inp"><label>Proposed Rank <span class="req">*</span></label>
+          <select id="naRank"><option>Master</option><option>Chief Officer</option><option selected>Third Officer</option><option>Second Officer</option><option>Chief Engineer</option><option>Additional Master</option></select>
+        </div>
+        <div class="inp"><label>Place of Interview</label>
+          <select><option>Mumbai</option><option>Chennai</option><option>Kolkata</option><option>Delhi</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="inp"><label>Vessel Type</label>
+          <select><option>Bulk Carrier</option><option>Container</option><option>Tanker</option><option>LNG</option></select>
+        </div>
+        <div class="inp"><label>Initiated On</label><input type="date" value="2026-06-08" /></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeAddEFR()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitEFR()">Create EFR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FILTER SLIDEOVER ============ -->
+<div class="overlay" id="filterOverlay" onclick="if(event.target===this)closeFilter()"></div>
+<aside class="slideover" id="filterPanel">
+  <div class="so-head">
+    <h3>Filter</h3>
+    <button class="icon-btn" onclick="closeFilter()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="so-body">
+    <div class="fgroup">
+      <div class="fg-t">Status</div>
+      <label class="check"><input type="checkbox" checked /> Level 2 in Process</label>
+      <label class="check"><input type="checkbox" /> Level 3 in progress</label>
+      <label class="check"><input type="checkbox" /> Suitable for Employment</label>
+      <label class="check"><input type="checkbox" /> On-Hold</label>
+      <label class="check"><input type="checkbox" /> Not Suitable</label>
+    </div>
+    <div class="fgroup">
+      <div class="fg-t">Proposed Rank</div>
+      <label class="check"><input type="checkbox" checked /> Third Officer</label>
+      <label class="check"><input type="checkbox" /> Second Officer</label>
+      <label class="check"><input type="checkbox" /> Chief Officer</label>
+      <label class="check"><input type="checkbox" /> Master</label>
+    </div>
+    <div class="fgroup">
+      <div class="fg-t">Place of Interview</div>
+      <label class="check"><input type="checkbox" checked /> Mumbai</label>
+      <label class="check"><input type="checkbox" /> Chennai</label>
+      <label class="check"><input type="checkbox" /> Kolkata</label>
+      <label class="check"><input type="checkbox" /> Delhi</label>
+    </div>
+  </div>
+  <div class="so-foot">
+    <button class="btn btn-outline" onclick="closeFilter()">Clear All</button>
+    <button class="btn btn-primary" onclick="closeFilter();toast('Filters applied')">Apply Filters</button>
+  </div>
+</aside>
+
+<!-- ============ ROW MENU ============ -->
+<div class="menu" id="rowMenu">
+  <button onclick="menuAct('View details')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg> View details</button>
+  <button onclick="menuAct('Edit EFR')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M14 6l4 4"/></svg> Edit EFR</button>
+  <button onclick="menuAct('Schedule interview')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg> Schedule interview</button>
+  <div class="sep"></div>
+  <button class="danger" onclick="menuAct('EFR removed')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg> Delete</button>
+</div>
+
+<!-- ============ USER MENU ============ -->
+<div class="menu" id="userMenu">
+  <button onclick="menuAct('Profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg> My Profile</button>
+  <button onclick="menuAct('Settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2l-.4-2.6h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1c.6.5 1.3.9 2 1.2l.4 2.6h4l.4-2.6c.7-.3 1.4-.7 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg> Settings</button>
+  <div class="sep"></div>
+  <button class="danger" onclick="menuAct('Signed out')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><path d="M10 12h10m0 0-3-3m3 3-3 3"/></svg> Sign out</button>
+</div>
+
+<!-- ============ EXPORT MENU ============ -->
+<div class="menu" id="exportMenu">
+  <button onclick="menuAct('Exported as PDF')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v6h6"/></svg> Export as PDF</button>
+  <button onclick="menuAct('Exported as Excel')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8l6 8M15 8l-6 8"/></svg> Export as Excel</button>
+  <button onclick="menuAct('Exported as CSV')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 13h8M8 17h5"/></svg> Export as CSV</button>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4.5 4.5L19 7"/></svg><span id="toastTxt">Done</span></div>
+
+<script>
+  /* ---------- data ---------- */
+  const EFR = [
+    {st:"Level 3 in progress",c:"yellow",init:"12 Mar 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-CDC/MUM/345678",id:"IN-MS12874",name:"Arun Kumar Moorthy",rank:"Third Officer",img:15},
+    {st:"Suitable for Level 3",c:"green",init:"21 Mar 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-TRAINING900",id:"IN-10000123",name:"Kavitha Rajaram",rank:"Second Officer",img:32},
+    {st:"Suitable for Employment",c:"green",init:"03 Mar 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-10000123",id:"IN-CDC321",name:"Jack Sparow",rank:"Chief Officer",img:51},
+    {st:"Suitable for Level 2",c:"green",init:"21 Jun 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-CDC321",id:"IN-APPFORM3",name:"Anshu Ashish",rank:"Master",img:5},
+    {st:"Level 2 in Process",c:"yellow",init:"05 Jun 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-APPFORM3",id:"IN-CDC321",name:"Janesh Ramesh",rank:"Fourth Engineer",img:13},
+    {st:"Need to prepare for Level 2",c:"yellow",init:"05 Jun 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-CDC321",id:"IN-MUM141279",name:"Arjun Tp",rank:"Third Officer",img:33},
+    {st:"On-Hold",c:"gray",init:"15 Jul 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-APPFORMIMPDEC",id:"PH-IN134",name:"Rahul Khan",rank:"Second Officer",img:60},
+    {st:"Level 2 Not Suitable",c:"red",init:"12 Aug 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-MUM192494",id:"IN-KOL123697",name:"Jagadish Bose",rank:"Chief Engineer",img:8},
+    {st:"Level 3 in Process",c:"yellow",init:"12 Aug 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-MUM141279",id:"IN-CDC321",name:"Cross Mark",rank:"Lead Officer",img:14},
+    {st:"Level 2 in Process",c:"yellow",init:"12 Aug 2026",crew:"JACK SPAROW JACK",ext:"EXT-PH-IN134",id:"IN-35464",name:"Additional Master",rank:"Third Officer",img:23},
+    {st:"Suitable for Employment",c:"green",init:"12 Aug 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-748641",id:"IN-789654",name:"Naveen Sundaram",rank:"Second Officer",img:45},
+    {st:"Suitable for Level 3",c:"green",init:"12 Aug 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-KOL123697",id:"IN-678990",name:"Maria Joe",rank:"Chief Officer",img:48},
+    {st:"Suitable for Promotion",c:"green",init:"12 Aug 2026",crew:"JACK SPAROW JACK",ext:"EXT-IN-CDC321",id:"IN-CHN104402",name:"Anusha Anoop",rank:"Master",img:47},
+  ];
+
+  /* ---------- render table ---------- */
+  function renderRows(list){
+    const tb = document.getElementById('efrBody');
+    tb.innerHTML = list.map((r,i)=>`
+      <tr onclick="openDetail(${EFR.indexOf(r)})">
+        <td><span class="status"><span class="dot ${r.c}"></span>${r.st}</span></td>
+        <td>${r.init}</td>
+        <td>${r.crew}</td>
+        <td>${r.ext}</td>
+        <td class="cell-strong">${r.name}</td>
+        <td>${r.rank}</td>
+        <td><button class="row-menu" onclick="openRowMenu(event)"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg></button></td>
+      </tr>`).join('');
+  }
+  renderRows(EFR);
+
+  function filterRows(q){
+    q=(q||'').toLowerCase().trim();
+    renderRows(EFR.filter(r=>r.name.toLowerCase().includes(q)||r.id.toLowerCase().includes(q)||r.ext.toLowerCase().includes(q)));
+  }
+
+  /* ---------- navigation ---------- */
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('screen-'+id).classList.add('active');
+    document.querySelectorAll('.nav-item[data-screen]').forEach(n=>n.classList.toggle('active',n.dataset.screen===id));
+    document.querySelector('.content').scrollTop=0;
+  }
+  document.querySelectorAll('.nav-item[data-screen]').forEach(n=>n.addEventListener('click',()=>showScreen(n.dataset.screen)));
+  document.querySelectorAll('.nav-item[data-tool]').forEach(n=>n.addEventListener('click',()=>toast(n.dataset.tool+' opened')));
+
+  function openDetail(i){
+    const r=EFR[i];
+    document.getElementById('dName').textContent=r.name;
+    document.getElementById('dCrumbName').textContent=r.name;
+    document.getElementById('dSub').textContent=`Crew ID: ${r.id} · ${r.ext}`;
+    document.getElementById('dInit').textContent=r.init;
+    document.getElementById('dAva').src=`https://i.pravatar.cc/120?img=${r.img}`;
+    const pill=document.getElementById('dPill'), txt=document.getElementById('dPillTxt');
+    txt.textContent=r.st;
+    pill.className='pill '+(r.c==='green'?'green':'yellow');
+    pill.querySelector('.dot').className='dot '+r.c;
+    showScreen('detail');
+  }
+
+  /* ---------- collapse ---------- */
+  document.getElementById('collapseBtn').addEventListener('click',()=>document.getElementById('app').classList.toggle('collapsed'));
+
+  /* ---------- modal ---------- */
+  function openAddEFR(){document.getElementById('addOverlay').classList.add('show')}
+  function closeAddEFR(){document.getElementById('addOverlay').classList.remove('show')}
+  function submitEFR(){
+    const name=document.getElementById('naName').value.trim()||'New Candidate';
+    const id=document.getElementById('naId').value.trim()||'IN-NEW';
+    const rank=document.getElementById('naRank').value;
+    EFR.unshift({st:"Need to prepare for Level 2",c:"yellow",init:"08 Jun 2026",crew:"JACK SPAROW JACK",ext:"EXT-"+id,id,name,rank,img:Math.floor(Math.random()*70)});
+    renderRows(EFR);closeAddEFR();showScreen('efr');toast('EFR created for '+name);
+  }
+  document.getElementById('addOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeAddEFR()});
+
+  /* ---------- filter ---------- */
+  function openFilter(){document.getElementById('filterOverlay').classList.add('show');document.getElementById('filterPanel').classList.add('show')}
+  function closeFilter(){document.getElementById('filterOverlay').classList.remove('show');document.getElementById('filterPanel').classList.remove('show')}
+
+  /* ---------- chips ---------- */
+  function removeChip(e,el){e.stopPropagation();el.closest('.chip').remove();toast('Filter removed')}
+
+  /* ---------- menus ---------- */
+  let openMenu=null;
+  function placeMenu(menu,x,y){
+    menu.classList.add('show');
+    const w=menu.offsetWidth,h=menu.offsetHeight;
+    menu.style.left=Math.min(x,window.innerWidth-w-10)+'px';
+    menu.style.top=Math.min(y,window.innerHeight-h-10)+'px';
+    openMenu=menu;
+  }
+  function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.remove('show'));openMenu=null}
+  function openRowMenu(e){e.stopPropagation();closeMenus();const r=e.currentTarget.getBoundingClientRect();placeMenu(document.getElementById('rowMenu'),r.right-178,r.bottom+6)}
+  document.getElementById('userBtn').addEventListener('click',e=>{e.stopPropagation();const open=document.getElementById('userMenu').classList.contains('show');closeMenus();if(!open){const r=e.currentTarget.getBoundingClientRect();placeMenu(document.getElementById('userMenu'),r.right-178,r.bottom+6)}});
+  document.getElementById('exportBtn').addEventListener('click',e=>{e.stopPropagation();const open=document.getElementById('exportMenu').classList.contains('show');closeMenus();if(!open){const r=e.currentTarget.getBoundingClientRect();placeMenu(document.getElementById('exportMenu'),r.left,r.bottom+6)}});
+  document.addEventListener('click',()=>closeMenus());
+  function menuAct(msg){closeMenus();toast(msg)}
+
+  /* ---------- toast ---------- */
+  let toastT;
+  function toast(msg){
+    const t=document.getElementById('toast');document.getElementById('toastTxt').textContent=msg;
+    t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2000);
+  }
+
+  /* ---------- live clock ---------- */
+  function tick(){
+    const now=new Date(Date.now()+8*3600*1000);
+    const p=n=>String(n).padStart(2,'0');
+    document.getElementById('clock').textContent=`${p(now.getUTCHours())}:${p(now.getUTCMinutes())}:${p(now.getUTCSeconds())}`;
+  }
+  tick();setInterval(tick,1000);
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){closeAddEFR();closeFilter();closeMenus()}
+    if(e.altKey&&(e.key==='s'||e.key==='S')){e.preventDefault();document.querySelector('.searchbar input').focus()}
+  });
+</script>
+</body>
+</html>
